@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>MozVendas.com</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f4f6;color:#333;line-height:1.5;}
+a{text-decoration:none;color:inherit;}
+h2.section-title{margin:20px 5%;font-size:1.4rem;color:#ff4500;font-weight:700;}
+
+/* HEADER */
+header{background:#ff4500;color:#fff;padding:8px 15px;position:sticky;top:0;z-index:1000;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;}
+header h1{font-size:1.5rem;margin-bottom:6px;}
+.menu-btn{position:absolute;left:20px;top:10px;font-size:2rem;cursor:pointer;display:none;}
+
+/* NAV */
+nav ul { list-style:none; display:flex; flex-wrap:wrap; gap:15px; padding:0; margin:0; width:100%; justify-content:center;}
+nav li { position:relative; }
+nav a { display:block; padding:6px 10px; color:#fff; font-weight:600; border-radius:6px; transition:.3s; }
+nav a:hover { background:rgba(255,255,255,.2); }
+
+.subcategorias {display:none;position:absolute;top:100%;left:0;background:#fff;color:#ff4500;
+  min-width:140px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-direction:column;z-index:1000;}
+.subcategorias button {display:block;width:100%;padding:6px 12px;border:none;background:none;text-align:left;cursor:pointer;transition:.3s;}
+.subcategorias button:hover { background:#ff4500; color:#fff; }
+li:hover > .subcategorias { display:flex; }
+
+/* PESQUISA */
+.pesquisa-wrap{position:relative;width:90%;max-width:350px;margin:8px auto;}
+#pesquisa{width:100%;padding:10px 38px 10px 14px;border-radius:8px;border:1px solid #ccc;font-size:1rem;}
+.pesquisa-wrap::after{content:"🔍";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;}
+
+/* BANNER */
+.banner{position:relative;height:220px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;}
+.banner img{position:absolute;width:100%;height:100%;object-fit:cover;transition:opacity 1s;}
+.banner-text{position:relative;z-index:1;font-size:1.8rem;font-weight:700;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.6);}
+
+/* CARROSSEL */
+.carousel{position:relative;margin:0 5% 25px;overflow:hidden;}
+.carousel-track{display:flex;gap:15px;overflow-x:auto;scroll-behavior:smooth;padding-bottom:10px;}
+.carousel-track::-webkit-scrollbar{height:6px;}
+.carousel-track::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px;}
+.arrow-btn{position:absolute;top:50%;transform:translateY(-50%);background:#fff;border:none;font-size:24px;cursor:pointer;padding:4px 8px;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.2);}
+.arrow-btn.left{left:-12px;} .arrow-btn.right{right:-12px;}
+
+/* PRODUTO CARD */
+.produto{background:#fff;border-radius:12px;flex:0 0 150px;padding:10px;cursor:pointer;transition:.3s;box-shadow:0 2px 6px rgba(0,0,0,.1);text-align:center;position:relative;}
+.produto img{width:100%;height:200px;object-fit:contain;border-radius:8px;transition:transform .3s;}
+.produto img:hover{transform:scale(1.1);}
+.produto p{margin:6px 0;}
+.preco{color:#ff4500;font-weight:700;font-size:1rem;}
+.carrinho{position:absolute;top:6px;right:6px;font-size:18px;color:#ff4500;cursor:pointer;transition:.3s;}
+.carrinho.ativo{color:#e60073;transform:scale(1.2);}
+
+/* MODAL */
+#modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);justify-content:center;align-items:center;z-index:1000;}
+#modal-content{background:#fff;padding:20px;border-radius:12px;max-width:90vw;max-height:90vh;text-align:center;position:relative;overflow-y:auto;}
+.close-btn{position:absolute;top:10px;right:12px;font-size:24px;cursor:pointer;font-weight:bold; color: ;}
+.imagem-principal img{max-width:100%;max-height:250px;object-fit:contain;border-radius:8px;transition:transform .3s;}
+.imagem-principal img.zoomed{transform:scale(1.5);}
+.thumbnails{display:flex;justify-content:center;gap:8px;margin:12px 0;flex-wrap:wrap;}
+.thumbnails img{width:50px;height:50px;object-fit:cover;cursor:pointer;border:2px solid transparent;border-radius:6px;transition:.3s;}
+.thumbnails img.active{border-color:#ff4500;}
+.descricao{text-align:left;margin-top:12px;}
+.descricao h3{margin:6px 0;font-size:14px;border-bottom:1px solid #eee;}
+#modal-whats{display:inline-block;margin-top:10px;background:#25D366;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none;}
+
+/* CARRINHO */
+#carrinho-btn{position:fixed;right:20px;bottom:20px;background:#ff4500;color:#fff;padding:12px 18px;border:none;border-radius:50px;cursor:pointer;box-shadow:0 4px 8px rgba(0,0,0,.3);z-index:1000;}
+#carrinho-btn span{background:#fff;color:#ff4500;font-weight:700;padding:2px 6px;border-radius:50%;margin-left:5px;font-size:0.9rem;}
+#carrinho{position:fixed;right:20px;bottom:70px;width:280px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.2);max-height:400px;overflow-y:auto;display:none;}
+#carrinho h3{margin-bottom:8px;}
+.item-carrinho{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.item-carrinho button{background:#ff4500;color:#fff;border:none;padding:2px 6px;border-radius:4px;cursor:pointer;font-size:14px;}
+#total{font-weight:700;margin-top:6px;text-align:right;color:#ff4500;}
+#finalizar{margin-top:8px;width:100%;padding:8px 0;background:#25D366;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;}
+
+
+.carrinho{
+  width: 25px;
+}
+
+/* Todos os produtos */
+
+#todos-produtos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Ajusta automaticamente */
+  gap: 15px;
+  margin: 10px 5%;
+}
+
+#todos-produtos .card {
+  width: 100%;
+  height: 250px; /* Dimensão menor que “Mais Comprados” se quiser */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+
+
+
+
+
+
+/* RESPONSIVO */
+@media(max-width:768px){
+  .menu-btn{display:block;}
+  nav ul{flex-direction:column; display:none;}
+  nav ul.open{display:flex;}
+  nav li{width:100%;}
+  .subcategorias {position:relative; top:0; left:0; display:none; flex-wrap:wrap; gap:5px;}
+  .subcategorias button{width:48%;}
+  li.open > .subcategorias{display:flex;}
+  #carrinho{width:90%;right:5%;bottom:70px;}
+  #carrinho-btn{right:5%;bottom:15px;}
+}
+
+/* ==========================
+   Todos os Produtos - Grid
+========================== */
+#todos-produtos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* colunas flexíveis */
+  gap: 15px; /* espaçamento entre cards */
+  margin: 10px 5%;
+}
+
+/* Cards dentro de Todos */
+#todos-produtos .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 5px;
+  box-sizing: border-box;
+  transition: transform 0.2s; /* efeito hover opcional */
+  height: auto; /* deixa altura automática para não quebrar imagens */
+}
+
+.nome-produto { 
+  font-weight: 600; 
+  font-size: 0.95rem; 
+  margin: 4px 0 2px; 
+}
+
+.descricao-produto { 
+  font-size: 0.8rem; 
+  color: #666; 
+  margin-bottom: 4px; 
+}
+
+.icon{
+  height: 25px;
+  top: 30px;
+
+}
+/* Efeito hover */
+#todos-produtos .card:hover {
+  transform: scale(1.02);
+}
+
+/* Imagem dentro do card */
+#todos-produtos .card img {
+  width: 100%;
+  max-height: 200px; /* limita altura da imagem */
+  object-fit: cover; /* mantém proporção e corta excesso */
+  border-radius: 5px;
+}
+
+/* ==========================
+   Responsivo para tablet
+========================== */
+@media (max-width: 900px) {
+  #todos-produtos {
+    grid-template-columns: repeat(3, 1fr); /* 3 colunas em tablets */
+  }
+  #todos-produtos .card img {
+    max-height: 150px;
+  }
+}
+
+/* ==========================
+   Responsivo para celular
+========================== */
+@media (max-width: 600px) {
+  #todos-produtos {
+    grid-template-columns: repeat(2, 1fr); /* 2 colunas em celulares */
+  }
+  #todos-produtos .card img {
+    max-height: 120px; /* imagens menores em celular */
+  }
+}
+</style>
+</head>
+<body>
+
+    <header>
+        <!-- Contato lado esquerdo -->
+        <div class="contato-header">
+          <!-- WhatsApp -->
+          <a href="https://wa.me/258865992436" target="_blank">
+            <img src="f/sapp.png" alt="WhatsApp" class="icon">
+          </a>
+          <span>+258 86 599 2436</span>
+      
+          <!-- Telefone -->
+          <a href="tel:+258865992436">
+            <img src="f/icons8-telefone-64.png" alt="Telefone" class="icon">
+            
+          </a>
+        </div>
+      
+        <!-- Botão menu hamburger -->
+        <div class="menu-btn" id="menu-btn">☰</div>
+      
+        <!-- Logo central -->
+        <h1>MozVendas.com</h1>
+      
+        <!-- Pesquisa -->
+        <div class="pesquisa-wrap">
+          <input type="text" id="pesquisa" placeholder="Pesquisar nome, categoria ou subcategoria">
+        </div>
+      
+        <!-- Menu de categorias -->
+        <nav>
+          <ul id="menu-categorias-ul"></ul>
+        </nav>
+      </header>
+<div class="banner" id="banner">
+  <img id="banner-img" src="banner/Bolsa.jpg" alt="Banner">
+  <div class="banner-text" id="banner-text">Promoções Especiais</div>
+</div>
+
+<h2 class="section-title">✨ Novidades</h2>
+<div class="carousel">
+  <button class="arrow-btn left" onclick="scrollCarousel('novidades',-1)">‹</button>
+  <div class="carousel-track" id="novidades"></div>
+  <button class="arrow-btn right" onclick="scrollCarousel('novidades',1)">›</button>
+</div>
+
+<h2 class="section-title">🔥 Mais Comprados</h2>
+<div class="carousel">
+  <button class="arrow-btn left" onclick="scrollCarousel('mais',-1)">‹</button>
+  <div class="carousel-track" id="mais"></div>
+  <button class="arrow-btn right" onclick="scrollCarousel('mais',1)">›</button>
+</div>
+
+<h2 class="section-title">📦 Todos os Produtos</h2>
+<div id="todos-produtos"></div>
+
+<!-- MODAL PRODUTO -->
+<div id="modal">
+  <div id="modal-content">
+    <span class="close-btn">&times;</span>
+    <div class="imagem-principal">
+      <img id="modal-img" src="" alt="">
+    </div>
+    <div class="thumbnails" id="thumbnails"></div>
+    <div class="descricao" id="descricao"></div>
+    <a id="modal-whats" href="#" target="_blank">  💬 WhatsApp</a>
+    <button id="add-carrinho" style="margin-top:10px;background:#ff4500;color:#fff;padding:8px 12px;border:none;border-radius:8px;cursor:pointer;">Adicionar ao Carrinho</button>
+  </div>
+</div>
+
+<!-- CARRINHO -->
+<button id="carrinho-btn"> <img class="carrinho" src="f/carrinho.png" alt="">  Carrinho <span id="contador-carrinho">0</span></button>
+<div id="carrinho">
+  <h3>Carrinho</h3>
+  <div id="itens-carrinho"></div>
+  <div id="total">Total: 0 MT</div>
+  <button id="finalizar">Finalizar Compra</button>
+</div>
+
+<footer>&copy; 2025 MozVendas - Todos os direitos reservados.</footer>
+
+<script>
+const produtos = [
+  {
+    id: 1,
+    nome: "Bolsa Elegante",
+    preco: 1500,
+    descCurta: "Bom para tempo de sol",
+    img: "f/1 (1).jpg",
+    imagens: ["f/1 (2).jpg", "f/1 (3).jpg"],
+    desc: "Bolsa de couro sintético.",
+    categoria: "Moda",
+    subcategorias: ["Feminino"],
+    mais: true,
+    detalhes: {
+      Cor: "Preta",
+      Tamanho: "Médio",
+      Ocasião: "Casual"
+    }
+  },
+  {
+    id: 2,
+    nome: "Vestido",
+    preco: 20000,
+    img: "f/dm (1).jpg",
+    imagens: ["f/dm (1).jpg", "f/dm (2).jpg","f/dm (3).jpg","f/dm (4).jpg","f/dm (5).jpg",],
+    desc: "Vestido confortável.",
+    categoria: "Moda",
+    subcategorias: ["Femenino"],
+    mais: false, 
+    detalhes: {
+      Cor: "Branco",
+      Tamanho: "42",
+      Ocasião: "Festas"
+    }
+  },
+
+  {
+    id: 3,
+    nome: "Computador Ultra",
+    preco: "2000",
+    img: "f/Pc (1).jpg",
+    imagens: ["f/Pc (1).jpg", "f/Pc (2).jpg", "f/Pc (3).jpg", "f/Pc (4).jpg", "f/Pc (5).jpg"],
+    desc: "Computador de alto desempenho.",
+    categoria: "Computador",
+    subcategorias: ["Desktop"],
+    detalhes: {
+      Processador: "Intel Core i7",
+      RAM: "16 GB",
+      Modelo: "UltraTech 2025",
+      COR: "Preto",
+      novidade: false, mais:true,
+    } 
+  },
+
+
+  {
+    id: 4,
+    nome: "Casa de aluguel-Natikiri",
+    descCurta: "Perto das Bombas Petromoc",
+    preco: 12000,
+    img: "f/csa natikiri.jpg",
+    imagens: ["f/csa natikiri1.jpg", "f/csa natikiri2.jpg",, "f/csa natikiri3.jpg", "f/csa natikiri4.jpg"],
+    desc: "Casa melhorada. Ao pe da estrada",
+    categoria: "Casas",
+    subcategorias: ["Aluguel"],
+    novidade: true, mais:false,
+    detalhes: {
+      Quartos: "3",
+      Sala: "1",
+      Espaco: "50/20",
+      Reabilidada: "2 meses",
+    } 
+  },
+
+  {
+    id: 5,
+    nome: "Vestido de Baille",
+    preco: 25000,
+    img: "f/vestido de baile 1.jpg",
+    imagens: ["f/vestido de baile 2.jpg", "f/vestido de baile 3.jpg","f/vestido de baile 4.jpg"],
+    desc: "Vestido de Baille.",
+    categoria: "Moda femenina",
+    subcategorias: ["Vestidos"],
+    mais: true,
+    detalhes: {
+      Cor: "Preta",
+      Tamanho: "Médio",
+      Ocasião: "Casual",
+      Material: "Algodao"
+    }
+  },
+  
+  {
+    id: 6,
+    nome: "Vestido de festa",
+    preco: 900,
+    img: "f/vestido de festa (1).jpg",
+    imagens: ["f/vestido de festa (2).jpg",],
+    desc: "Vestido de festa.",
+    categoria: "Moda femenina",
+    subcategorias: ["Vestidos"],
+    novidade: true, mais:false,
+    detalhes: {
+      Cor: "Lilas",
+      Tamanho: "Médio",
+      Ocasião: "Festa",
+      Material: "Algodao"
+    }
+  },
+
+  {
+    id: 7,
+    nome: "Vestido simples",
+    preco: 1500,
+    img: "f/vestido simples 1.jpg",
+    imagens: ["f/vestido simples 1.jpg", "f/vestido simples 2.jpg","f/vestido simples 3.jpg",],
+    desc: "Vestido simples.",
+    categoria: "Moda femenina",
+    subcategorias: ["Vestidos"],
+    mais: false,novidade: true,
+    detalhes: {
+      Cor: "Leite",
+      Tamanho: "Médio",
+      Ocasião: "Festa passeios",
+      Material: "Algodao"
+    }
+  },{
+    id: 8,
+    nome: "vestido de baille ",
+    preco: 1999,
+    img: "f/vestido de baille (1).jpg",
+    imagens: ["f/vestido de baille (1).jpg","f/vestido de baille (2).jpg","f/vestido de baille (3).jpg","f/vestido de baille (4).jpg",],
+    desc: "Vestido de festa.",
+    categoria: "Moda femenina",
+    subcategorias: ["Vestidos"],
+    novidade: true, mais:false,
+    detalhes: {
+      Cor: "Violeta",
+      Tamanho: "Médio",
+      Ocasião: "Festa",
+      Material: "Algodao"
+    }
+  },
+  
+  {
+    id: 9,
+    nome: "Casa em Nacala  ",
+    preco: "120000 MT Negociavel",
+    descCurta: "Na Baixa",
+    img: "f/casa ncl.jpg",
+    imagens: ["f/f/casa ncl1.jpg","f/f/casa ncl2.jpg","f/f/casa ncl3.jpg","f/f/casa ncl4.jpg","f/f/casa ncl5.jpg",],
+    desc: "Vestido de festa.",
+    categoria: "Casas",
+    subcategorias: ["Venda"],
+  
+    detalhes: {
+      Quartos: "3",
+      Espaco: "20/40",
+      Estrad: "1 km",
+      Agua: "Tem funcionando",
+      WC: "2 fora e  dentro"
+    }
+  },
+
+
+  {
+    id: 1,
+    nome: "Fortuner ",
+    preco: "1200000 Negociavel",
+    descCurta: "100km - Cidade de nampula",
+    img: "f/carro.jpg",
+    imagens: ["f/carro.jpg", "f/carro2.jpg","f/carro3.jpg","f/carro3.jpg","f/carro4.jpg","f/carro5.jpg","f/carro6.jpg",],
+    desc: "Pronto para Andar.",
+    categoria: "Carros",
+    subcategorias: ["Venda"],
+ 
+    detalhes: {
+      Cor: "Branco",
+      Assentos: "7",
+      Combustivel: "Gasolina",
+      Km: "100",
+      Arcondiciona: "Funcionando",
+      Portas: "5"
+    }
+  },
+
+];
+
+let carrinho = [];
+
+const menuUl = document.getElementById("menu-categorias-ul");
+const todosContainer = document.getElementById("todos-produtos");
+const resultados = document.createElement("div"); 
+resultados.id="resultados"; 
+resultados.style.display="none"; 
+resultados.style.flexWrap="wrap"; 
+resultados.style.gap="15px"; 
+resultados.style.margin="10px 5%"; 
+document.body.insertBefore(resultados,todosContainer);
+
+function criarCard(p){
+  const div = document.createElement("div");
+  div.className = "produto";
+
+  // Preço
+  let precoText = p.preco
+    ? (typeof p.preco === 'number' ? p.preco + " MT" : p.preco)
+    : "Negociar";
+
+  // Conteúdo do card com nome, descrição curta e preço
+  div.innerHTML = `
+    <img src="${p.img}" alt="${p.nome}">
+    <p class="nome-produto">${p.nome}</p>
+    <p class="descricao-produto">${p.descCurta || ''}</p>
+    <p class="preco">${precoText}</p>
+  `;
+
+  // Ao clicar abre o modal
+  div.onclick = () => abrirModal(p);
+
+  return div;
+}
+function preencher(track,lista){ track.innerHTML=""; lista.forEach(p=>track.appendChild(criarCard(p))); }
+
+preencher(
+  document.getElementById("novidades"),
+  produtos.filter(p => p.novidade)
+);
+
+preencher(
+  document.getElementById("mais"),
+  produtos.filter(p => p.mais)
+);
+preencher(todosContainer,produtos);
+
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modal-img");
+const thumbnails = document.getElementById("thumbnails");
+const descricaoDiv = document.getElementById("descricao");
+const modalWhats = document.getElementById("modal-whats");
+const addCarrinhoBtn = document.getElementById("add-carrinho");
+let produtoAtual = null;
+
+function abrirModal(p){
+  produtoAtual=p;
+  modal.style.display="flex";
+  modalImg.src=p.imagens[0];
+ // Gerar detalhes dinâmicos automaticamente
+let detalhesHTML = "";
+if (p.detalhes) {
+  detalhesHTML += "<h3>Detalhes:</h3><ul>";
+  for (const chave in p.detalhes) {
+    detalhesHTML += `<li><strong>${chave}:</strong> ${p.detalhes[chave]}</li>`;
+  }
+  detalhesHTML += "</ul>";
+}
+
+// Exibir descrição + detalhes no modal
+descricaoDiv.innerHTML = `
+  <p>${p.desc}</p>
+  ${detalhesHTML}
+`;
+let precoWhats = p.preco 
+                 ? (typeof p.preco === 'number' ? p.preco + " MT" : p.preco) 
+                 : "Negociar";
+
+modalWhats.href = `https://wa.me/258865992436?text=${encodeURIComponent(
+  "Olá, quero este produto: " + p.nome + " - " + precoWhats
+)}`;
+  thumbnails.innerHTML="";
+  p.imagens.forEach((src,i)=>{
+    const t=document.createElement("img");
+    t.src=src;
+    if(i===0) t.classList.add("active");
+    t.onclick=()=>{modalImg.src=src; thumbnails.querySelectorAll("img").forEach(im=>im.classList.remove("active")); t.classList.add("active");};
+    thumbnails.appendChild(t);
+  });
+}
+document.querySelector(".close-btn").onclick=()=>modal.style.display="none";
+window.onclick=e=>{if(e.target===modal) modal.style.display="none";};
+
+// Zoom suave ao clicar na imagem
+modalImg.onclick = () => { modalImg.classList.toggle('zoomed'); };
+
+addCarrinhoBtn.onclick=()=>{
+  const item = carrinho.find(c=>c.id===produtoAtual.id);
+  if(item) item.qtd++; else carrinho.push({id:produtoAtual.id,nome:produtoAtual.nome,preco:produtoAtual.preco,qtd:1});
+  atualizarCarrinho();
+};
+
+function atualizarIconeCarrinho() {
+  const contador = document.getElementById("contador-carrinho");
+  const totalItens = carrinho.reduce((acc, item) => acc + item.qtd, 0);
+  contador.textContent = totalItens;
+}
+
+function atualizarCarrinho(){
+  const container = document.getElementById("itens-carrinho");
+  container.innerHTML="";
+  let total = 0;
+  carrinho.forEach((item,i)=>{
+    const div = document.createElement("div"); 
+div.className = "item-carrinho";
+
+let itemPreco = typeof item.preco === "number" ? item.preco*item.qtd : item.preco;
+if(typeof item.preco === "number") total += item.preco*item.qtd;
+
+div.innerHTML = `
+  ${item.nome} (${item.qtd}) ${itemPreco}${typeof item.preco === "number" ? " MT" : ""} 
+  <button onclick="remover(${i})">✖</button>
+`;
+
+container.appendChild(div);
+  });
+  document.getElementById("total").textContent = `Total: ${total} MT`;
+  atualizarIconeCarrinho(); // atualiza o contador do carrinho
+}
+
+// Remover item do carrinho
+window.remover = i => { 
+  carrinho.splice(i,1); 
+  atualizarCarrinho(); 
+};
+
+// Abrir/Fechar carrinho
+const carrinhoBtn = document.getElementById("carrinho-btn");
+const carrinhoDiv = document.getElementById("carrinho");
+carrinhoBtn.onclick = () => { 
+  carrinhoDiv.style.display = carrinhoDiv.style.display === "block" ? "none" : "block"; 
+};
+
+// Finalizar compra via WhatsApp
+document.getElementById("finalizar").onclick = () => {
+  if(carrinho.length === 0){ alert("Carrinho vazio!"); return; }
+  let mensagem = "Olá, quero comprar:\n";
+  carrinho.forEach(item => { mensagem += `- ${item.nome} x${item.qtd} = ${item.preco*item.qtd} MT\n`; });
+  let totalCarrinho = carrinho.reduce((acc, item) => typeof item.preco === "number" ? acc + item.preco*item.qtd : acc, 0);
+mensagem += `Total: ${totalCarrinho} MT`;
+  window.open("https://wa.me/258865992436?text="+encodeURIComponent(mensagem), "_blank");
+};
+
+// Carrossel
+function autoScrollCarousel(id, distance = 160, interval = 3000) {
+  const track = document.getElementById(id);
+  setInterval(() => {
+    if(track.scrollLeft + track.clientWidth >= track.scrollWidth){
+      // Se chegou no final, volta para o começo
+      track.scrollTo({left:0, behavior:"smooth"});
+    } else {
+      track.scrollBy({left: distance, behavior:"smooth"});
+    }
+  }, interval);
+}
+
+// Ativar rolagem automática
+autoScrollCarousel('novidades', 160, 3000); // 3s por movimento
+autoScrollCarousel('mais', 160, 3000);
+
+
+// Menu Categorias
+const categoriasSet = [...new Set(produtos.map(p=>p.categoria))];
+categoriasSet.forEach(cat=>{
+  const li = document.createElement("li");
+  const a = document.createElement("a"); a.href="#"; a.textContent=cat;
+  const subDiv = document.createElement("div"); subDiv.className="subcategorias";
+  const subsSet = new Set();
+  produtos.forEach(p => { if(p.categoria===cat) (p.subcategorias||[]).forEach(s=>subsSet.add(s)); });
+  subsSet.forEach(sub=>{
+    const btn = document.createElement("button"); btn.textContent=sub;
+    btn.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      resultados.style.display="flex"; resultados.innerHTML="";
+      produtos.filter(p=>p.categoria===cat && (p.subcategorias||[]).includes(sub))
+              .forEach(p=>resultados.appendChild(criarCard(p)));
+    };
+    subDiv.appendChild(btn);
+  });
+  li.appendChild(a); li.appendChild(subDiv); menuUl.appendChild(li);
+});
+
+// Menu responsivo
+document.getElementById("menu-btn").onclick = () => {
+  menuUl.classList.toggle("open");
+  document.getElementById("menu-btn").textContent = menuUl.classList.contains('open') ? '✖' : '☰';
+};
+
+// Pesquisa
+document.getElementById("pesquisa").addEventListener("input", e => {
+  const val = e.target.value.toLowerCase();
+  resultados.style.display = val ? "flex" : "none";
+  resultados.innerHTML = "";
+  produtos.filter(p =>
+    p.nome.toLowerCase().includes(val) ||
+    (p.subcategorias||[]).some(s=>s.toLowerCase().includes(val)) ||
+    p.categoria.toLowerCase().includes(val)
+  ).forEach(p => resultados.appendChild(criarCard(p)));
+});
+
+
+const bannerImg = document.getElementById("banner-img");
+const bannerText = document.getElementById("banner-text");
+
+const banners = [
+  {img:"f/ban1.jpg", texto:"Promoções Especiais"},
+  {img:"f/ban2.jpg", texto:"Novidades em Tênis"},
+  {img:"f/ban3.jpg", texto:"Relógios de Luxo"},
+  {img:"f/ban4.jpg", texto:"Mochilas Modernas"},
+];
+
+let bannerIndex = 0;
+
+function trocarBanner() {
+  // Fade out
+  bannerImg.style.opacity = 0;
+  setTimeout(() => {
+    // Troca a imagem e o texto
+    bannerIndex = (bannerIndex + 1) % banners.length;
+    bannerImg.src = banners[bannerIndex].img;
+    bannerText.textContent = banners[bannerIndex].texto;
+    // Fade in
+    bannerImg.style.opacity = 1;
+  }, 8000); // meio segundo de fade
+}
+
+// Define a transição no CSS via JS (caso ainda não tenha)
+bannerImg.style.transition = "opacity 0.8s";
+
+// Troca automática a cada 8 segundos
+setInterval(trocarBanner, 8000);
+
+
+
+</script>
+</body>
+</html>
+
